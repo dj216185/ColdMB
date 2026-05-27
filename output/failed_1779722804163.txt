@@ -1,0 +1,10 @@
+To: daveaadya092002@gmail.com
+Subject: Building the agentic Gemini era: A conversation on RAG and architectural scalability
+
+Google's recent push toward the agentic Gemini era, particularly the deployment of Gemini 3.5 Flash, signals a definitive shift toward making AI agents more autonomous and efficient in coding tasks. Integrating such high-frontier performance into the broader Google Workspace ecosystem is clearly a priority that requires robust, scalable engineering to handle the underlying data complexities.
+
+As an AI Engineer with deep experience in RAG and agentic frameworks, I have spent my career building the exact type of scalable, API-driven architectures that these new models require to function reliably. By leveraging LangGraph to orchestrate complex agentic workflows, I help organizations move beyond simple chatbots toward truly functional AI systems, which directly aligns with your current focus on embedding intelligent agents into your core product stack.
+
+I would love to share a few insights on how my approach to optimizing RAG pipelines has improved latency and accuracy in production environments. Are you open to a brief conversation or a quick look at how my work in these frameworks could support your current team's objectives?
+
+Devesh Kumar Jaluka

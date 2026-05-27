@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cold Email AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  
+  <div class="container">
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">✉️</span>
+        <h1>Cold Email <span class="gradient-text">AI Agent</span></h1>
+      </div>
+      <p class="tagline">Personalized cold outreach powered by Tavily Search and Gemini 1.5 Flash</p>
+    </header>
+
+    <div class="main-grid">
+      <!-- CONFIG AND INPUT SECTION -->
+      <section class="card config-section">
+        <h2>1. Configure Outreach</h2>
+        
+        <!-- Mode Switcher -->
+        <div class="mode-tabs">
+          <button type="button" class="tab-btn active" id="tab-single" onclick="switchMode('single')">Single Prospect</button>
+          <button type="button" class="tab-btn" id="tab-batch" onclick="switchMode('batch')">Batch Upload (CSV)</button>
+        </div>
+
+        <form id="outreachForm">
+          <!-- Common Resume Upload -->
+          <div class="form-group">
+            <label for="resumeFile">Candidate Resume (PDF)</label>
+            <div class="file-drop-zone" id="dropZone">
+              <span class="file-icon">📄</span>
+              <span class="file-text">Click to browse or drag & drop resume PDF</span>
+              <span class="file-name" id="fileNameDisplay">No file selected</span>
+              <input type="file" id="resumeFile" name="resume" accept=".pdf" required style="display: none;">
+            </div>
+          </div>
+
+          <!-- Desired Role (shared across modes) -->
+          <div class="form-group">
+            <label for="desiredRole">Desired Role (Optional)</label>
+            <input type="text" id="desiredRole" name="desiredRole" placeholder="e.g. Software Engineer, Data Scientist">
+            <small class="input-hint">The role you're looking for. Leave blank to use your most recent job title from your resume.</small>
+          </div>
+
+          <!-- Single Mode Target Email -->
+          <div class="form-group" id="group-single-email">
+            <label for="receiverEmail">Recipient Email Address</label>
+            <input type="email" id="receiverEmail" name="receiverEmail" placeholder="hiring.manager@company.com">
+            <small class="input-hint">The agent will extract the domain (e.g. stripe.com) to search and research the target company.</small>
+          </div>
+
+          <!-- Single Mode Target Company -->
+          <div class="form-group" id="group-single-company">
+            <label for="receiverCompany">Recipient's Company (Optional)</label>
+            <input type="text" id="receiverCompany" name="receiverCompany" placeholder="e.g. Stripe">
+            <small class="input-hint">If left blank, the agent will extract the company name from the email domain.</small>
+          </div>
+
+          <!-- Batch Mode CSV Upload -->
+          <div class="form-group hidden" id="group-batch-csv">
+            <label for="csvFile">Recipient List (CSV)</label>
+            <div class="file-drop-zone" id="csvDropZone">
+              <span class="file-icon">📊</span>
+              <span class="file-text">Click to browse or drag & drop CSV file</span>
+              <span class="file-name" id="csvFileNameDisplay">No file selected</span>
+              <input type="file" id="csvFile" name="recipientsCsv" accept=".csv" style="display: none;">
+            </div>
+            <small class="input-hint">CSV headers must include <code class="code-highlight">email</code> and optionally <code class="code-highlight">company</code> and <code class="code-highlight">role</code>. <a href="#" onclick="downloadCsvTemplate(event)" class="template-link">Download Template</a></small>
+          </div>
+
+          <!-- Tone & Style Customizer Sliders -->
+          <details class="advanced-settings" open>
+            <summary>🎨 Email Tone & Style Customizer</summary>
+            <div class="settings-content">
+              <div class="form-group slider-container">
+                <label for="toneSlider">Tone / Style: <span id="toneVal" class="slider-val">Approachable</span></label>
+                <input type="range" id="toneSlider" name="tone" min="0" max="100" value="50" class="slider">
+                <div class="slider-labels"><span>Formal (Corporate)</span><span>Warm (Friendly)</span></div>
+              </div>
+              
+              <div class="form-group slider-container">
+                <label for="punchinessSlider">Punchiness / Length: <span id="punchinessVal" class="slider-val">Concise</span></label>
+                <input type="range" id="punchinessSlider" name="punchiness" min="0" max="100" value="50" class="slider">
+                <div class="slider-labels"><span>Detailed</span><span>Ultra-Punchy</span></div>
+              </div>
+
+              <div class="form-group slider-container">
+                <label for="appealSlider">Appeal Mode: <span id="appealVal" class="slider-val">Balanced</span></label>
+                <input type="range" id="appealSlider" name="appeal" min="0" max="100" value="50" class="slider">
+                <div class="slider-labels"><span>Analytical (Facts)</span><span>Passionate (Values)</span></div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Advanced Collapsible API Configuration -->
+          <details class="advanced-settings">
+            <summary>⚙️ Advanced API & Sender Settings</summary>
+            <div class="settings-content">
+              <div class="form-group">
+                <label for="geminiApiKey">Gemini API Key Override</label>
+                <input type="password" id="geminiApiKey" name="geminiApiKey" placeholder="Uses server .env if empty">
+              </div>
+              
+              <div class="form-group">
+                <label for="tavilyApiKey">Tavily API Key Override</label>
+                <input type="password" id="tavilyApiKey" name="tavilyApiKey" placeholder="Uses server .env if empty">
+              </div>
+              
+              <div class="form-group">
+                <label for="geminiModel">Gemini LLM Model</label>
+                <select id="geminiModel" name="geminiModel">
+                  <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Default / Speed)</option>
+                  <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                  <option value="gemini-1.5-pro">gemini-1.5-pro (High Quality)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="senderEmail">Sender Email Override</label>
+                <input type="email" id="senderEmail" name="senderEmail" placeholder="Uses server .env if empty">
+              </div>
+
+              <div class="form-group">
+                <label for="senderPassword">Sender Gmail App Password</label>
+                <input type="password" id="senderPassword" name="senderPassword" placeholder="Uses server .env if empty">
+              </div>
+            </div>
+          </details>
+
+          <div class="btn-group">
+            <button type="submit" id="generateBtn" class="btn primary-btn">
+              <span>🚀 Run Agent Pipeline</span>
+            </button>
+            <button type="button" id="cancelBtn" class="btn danger-btn hidden">
+              <span>⏹️ Cancel</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="status-panel">
+          <h3>Environment Keys Setup</h3>
+          <div class="env-badges">
+            <div class="badge" id="badge-gemini"><span>Gemini Key</span> <span class="badge-status">Checking...</span></div>
+            <div class="badge" id="badge-tavily"><span>Tavily Key</span> <span class="badge-status">Checking...</span></div>
+            <div class="badge" id="badge-email"><span>Sender Email</span> <span class="badge-status">Checking...</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MONITORING AND LOGS -->
+      <section class="card monitoring-section">
+        <h2>2. Agent Execution Status</h2>
+
+        <!-- Batch Progress Bar Widget -->
+        <div class="batch-progress-container hidden" id="batchProgressContainer">
+          <div class="batch-progress-text">Batch Progress: <span id="batchProgressCurrent">0</span> / <span id="batchProgressTotal">0</span> processed</div>
+          <div class="batch-progress-bar-bg">
+            <div class="batch-progress-bar-fill" id="batchProgressBarFill"></div>
+          </div>
+        </div>
+
+        <!-- Visual Stepper -->
+        <div class="stepper">
+          <div class="step" id="step-resume">
+            <div class="step-num">1</div>
+            <div class="step-label">Parse Resume</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step-research">
+            <div class="step-num">2</div>
+            <div class="step-label">Research Company</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step-draft">
+            <div class="step-num">3</div>
+            <div class="step-label">Draft Email</div>
+          </div>
+        </div>
+
+        <div class="console-box">
+          <div class="console-header">
+            <div class="console-buttons">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="console-title">agent_terminal.log</div>
+          </div>
+          <div class="console-body" id="consoleLogs">
+            <div class="log-line system-line">[SYSTEM] Ready. Select your resume PDF to begin.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- DRAFT PREVIEW & ACTION SECTION -->
+    <section class="card draft-section hidden" id="draftCard">
+      <h2>3. Personalised Cold Email Drafts</h2>
+
+      <div class="draft-layout">
+        <!-- Sidebar containing prospects -->
+        <div class="draft-sidebar">
+          <div class="sidebar-header">Prospect List</div>
+          <button class="btn accent-btn hidden" id="sendAllBtn" style="margin-bottom: 12px; padding: 10px 16px; font-size: 0.9rem;">🚀 Send All Emails</button>
+          <div class="prospect-list" id="prospectList">
+            <!-- List items dynamically generated -->
+          </div>
+        </div>
+
+        <!-- Detail preview editor -->
+        <div class="draft-content">
+          <div class="draft-header-meta">
+            <div class="active-recipient" id="activeRecipient">No prospect selected</div>
+            <div class="draft-actions">
+              <button class="btn secondary-btn" id="copyBtn">📋 Copy Content</button>
+            </div>
+          </div>
+
+          <div class="draft-container">
+            <div class="draft-field">
+              <label>Subject Line</label>
+              <div class="subject-box" id="draftSubject" contenteditable="true">...</div>
+            </div>
+            
+            <div class="draft-field">
+              <label>Email Body</label>
+              <div class="body-box" id="draftBody" contenteditable="true">...</div>
+            </div>
+          </div>
+
+          <div class="send-panel">
+            <div class="send-info">
+              <p>You can edit the content directly in the boxes above. Sending triggers SMTP dispatch.</p>
+            </div>
+            <button class="btn accent-btn" id="sendBtn">
+              <span>✉️ Send Personalised Email</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

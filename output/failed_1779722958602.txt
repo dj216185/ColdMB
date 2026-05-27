@@ -1,0 +1,10 @@
+To: daveaadya092002@gmail.com
+Subject: Scaling Gemini 3.5 Flash and Agentic Workflows
+
+Google’s recent push toward an agentic-first future with the launch of Gemini 3.5 Flash is fundamentally shifting how users interact with intelligence-driven productivity tools. The ambition to integrate complex agentic frameworks directly into the Workspace ecosystem is a significant technical leap that demands robust, scalable, and reliable implementation strategies.
+
+During my tenure as an AI Engineer and Project Engineer, I have focused on building production-grade RAG architectures and LangGraph-based agents that bridge the gap between experimental AI and stable, real-world utility. My experience deploying these solutions across AWS and Azure cloud environments aligns closely with your current mission to refine AI-driven productivity, and I am confident I can contribute to the operational efficiency and technical depth required for your next generation of agentic deployments.
+
+I would love to share a brief overview of my recent projects involving scalable agentic frameworks and hear your perspective on the current engineering challenges within your team. Are you available for a ten-minute conversation sometime later this week?
+
+Devesh Kumar Jaluka

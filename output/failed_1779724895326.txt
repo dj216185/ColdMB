@@ -1,0 +1,12 @@
+To: daveaadya092002@gmail.com
+Subject: Optimizing the future of Google Jobs through agentic RAG architectures
+
+The recent August 2024 Core Update, which shifts focus toward direct integration with applicant tracking systems, highlights a strategic pivot in how Google manages its recruitment ecosystem. As the landscape of job discovery becomes increasingly automated, the technical precision required to organize and index these high-volume data streams is more critical than ever.
+
+My experience as an AI Engineer, specifically in building scalable RAG architectures and LangGraph frameworks, aligns perfectly with these efforts to refine information retrieval. Having developed end-to-end machine learning pipelines, I am particularly interested in how we can leverage agentic workflows to improve the accuracy and relevance of these new indexing initiatives, ensuring that Google remains the definitive platform for professional recruiting.
+
+Would you be open to a brief conversation regarding how these agentic frameworks might further optimize the search ecosystem? I have also attached my portfolio detailing my recent work in building production-ready generative solutions for your review.
+
+Best regards,
+
+Devesh Kumar Jaluka
