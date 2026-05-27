@@ -2,6 +2,9 @@
   "name": "cold-email-bot",
   "version": "1.0.0",
   "description": "Cold email generator using resume parsing and company research powered by Gemini & Tavily",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "main": "src/server.js",
   "type": "module",
   "scripts": {
